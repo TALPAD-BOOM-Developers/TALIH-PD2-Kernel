@@ -14,6 +14,7 @@
  */
 
 #include <linux/pinctrl/consumer.h>
+#include <linux/sched.h>
 
 #include "himax_platform.h"
 #include "himax_common.h"
@@ -22,6 +23,7 @@
 int i2c_error_count;
 bool ic_boot_done;
 struct spi_device *spi;
+static bool himax_irq_prio_set;
 
 static uint8_t *g_xfer_data;
 
@@ -924,6 +926,18 @@ static void himax_ts_drain_pending(struct himax_ts_data *ts)
 irqreturn_t himax_ts_thread(int irq, void *ptr)
 {
 	struct himax_ts_data *ts = ptr;
+
+	/*
+	 * Keep the touch IRQ thread at RT priority so a busy game thread or
+	 * scheduler tick cannot add input latency.  Set it once on the first
+	 * interrupt; the threaded IRQ kthread is stable for the device lifetime.
+	 */
+	if (unlikely(!himax_irq_prio_set)) {
+		struct sched_param param = { .sched_priority = 4 };
+
+		sched_setscheduler_nocheck(current, SCHED_RR, &param);
+		himax_irq_prio_set = true;
+	}
 
 	himax_ts_isr_func(ts);
 
