@@ -425,6 +425,7 @@ static void mtk_atomic_disp_rsz_roi(struct drm_device *dev,
 				dst_x, dst_y,
 				dst_w, dst_h);
 			mtk_rect_join(&src_layer_roi,
+	private->drm = NULL;
 				      &src_total_roi[drm_crtc_index(
 					      plane_state->crtc)],
 				      &src_total_roi[drm_crtc_index(
