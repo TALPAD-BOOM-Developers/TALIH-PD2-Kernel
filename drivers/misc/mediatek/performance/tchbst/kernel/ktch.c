@@ -12,6 +12,9 @@
 #include <linux/slab.h>
 #include <linux/kthread.h>
 #include <linux/input.h>
+#include <linux/sched.h>
+#include <linux/jiffies.h>
+#include <uapi/linux/sched/types.h>
 
 #include "tchbst.h"
 #include "boost_ctrl.h"
@@ -22,7 +25,8 @@
 #define MAX_CORE (8)
 #define MAX_FREQ (20000000)
 #define TARGET_CORE (-1)
-#define TARGET_FREQ (1183000)
+#define TARGET_FREQ (1800000)
+#define TOUCH_BOOST_LINGER_MS 100
 
 struct boost {
 	spinlock_t touch_lock;
@@ -75,13 +79,17 @@ static int ktchboost_thread(void *ptr)
 {
 	int event, core, freq;
 	unsigned long flags;
+	struct sched_param param = { .sched_priority = 2 };
 
-	set_user_nice(current, -10);
+	/* Keep touch boost ahead of normal game/UI work. */
+	sched_setscheduler_nocheck(current, SCHED_FIFO, &param);
 
 	while (!kthread_should_stop()) {
-
-		while (!atomic_read(&ktchboost.event))
-			wait_event(ktchboost.wq, atomic_read(&ktchboost.event));
+		wait_event(ktchboost.wq,
+			atomic_read(&ktchboost.event) ||
+			kthread_should_stop());
+		if (kthread_should_stop())
+			break;
 		atomic_dec(&ktchboost.event);
 
 		spin_lock_irqsave(&ktchboost.touch_lock, flags);
@@ -90,8 +98,24 @@ static int ktchboost_thread(void *ptr)
 		freq = ktch_mgr_freq;
 		spin_unlock_irqrestore(&ktchboost.touch_lock, flags);
 		pr_debug("%s\n", __func__);
-		set_freq(event, core, freq);
 
+		/*
+		 * FPS games tap/fire between touches; keep the boost alive
+		 * briefly after finger-up so the input/frame pipeline does
+		 * not downclock in the middle of a response.
+		 */
+		set_freq(1, core, freq);
+		if (event)
+			continue;
+
+		if (!wait_event_timeout(ktchboost.wq,
+				atomic_read(&ktchboost.event) ||
+				kthread_should_stop(),
+				msecs_to_jiffies(TOUCH_BOOST_LINGER_MS))) {
+			if (kthread_should_stop())
+				break;
+			set_freq(0, core, freq);
+		}
 	}
 	return 0;
 }

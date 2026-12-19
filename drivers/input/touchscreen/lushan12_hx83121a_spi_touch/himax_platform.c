@@ -15,6 +15,7 @@
 
 #include <linux/pinctrl/consumer.h>
 #include <linux/sched.h>
+#include <uapi/linux/sched/types.h>
 
 #include "himax_platform.h"
 #include "himax_common.h"
