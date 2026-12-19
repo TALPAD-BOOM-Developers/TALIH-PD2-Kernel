@@ -425,7 +425,6 @@ static void mtk_atomic_disp_rsz_roi(struct drm_device *dev,
 				dst_x, dst_y,
 				dst_w, dst_h);
 			mtk_rect_join(&src_layer_roi,
-	private->drm = NULL;
 				      &src_total_roi[drm_crtc_index(
 					      plane_state->crtc)],
 				      &src_total_roi[drm_crtc_index(
@@ -3411,6 +3410,7 @@ static int mtk_drm_bind(struct device *dev)
 err_deinit:
 	mtk_drm_kms_deinit(drm);
 err_free:
+	private->drm = NULL;
 	drm_dev_unref(drm);
 	return ret;
 }

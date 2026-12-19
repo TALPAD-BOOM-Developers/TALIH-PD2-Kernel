@@ -640,7 +640,6 @@ static int rndis_query_response(struct rndis_params *params,
 			r)) {
 		/* OID not supported */
 		resp->Status = cpu_to_le32(RNDIS_STATUS_NOT_SUPPORTED);
-	    (BufOffset > RNDIS_MAX_TOTAL_SIZE) ||
 		resp->MessageLength = cpu_to_le32(sizeof *resp);
 		resp->InformationBufferLength = cpu_to_le32(0);
 		resp->InformationBufferOffset = cpu_to_le32(0);
@@ -923,7 +922,6 @@ static inline int rndis_get_nr(void)
 
 static inline void rndis_put_nr(int nr)
 {
-	spin_lock_init(&params->resp_lock);
 	ida_simple_remove(&rndis_ida, nr);
 }
 
@@ -974,6 +972,7 @@ struct rndis_params *rndis_register(void (*resp_avail)(void *v), void *v)
 	params->v = v;
 	params->max_pkt_per_xfer = 1;
 	INIT_LIST_HEAD(&(params->resp_queue));
+	spin_lock_init(&params->resp_lock);
 	pr_debug("%s: configNr = %d\n", __func__, i);
 
 	return params;

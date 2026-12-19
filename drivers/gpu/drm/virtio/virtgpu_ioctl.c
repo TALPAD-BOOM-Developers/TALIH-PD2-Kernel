@@ -328,11 +328,6 @@ static int virtio_gpu_resource_create_ioctl(struct drm_device *dev, void *data,
 
 	rc->res_handle = qobj->hw_res_handle; /* similiar to a VM address */
 	rc->bo_handle = handle;
-	return 0;
-}
-
-static int virtio_gpu_resource_info_ioctl(struct drm_device *dev, void *data,
-					  struct drm_file *file_priv)
 
 	/*
 	 * The handle owns the reference now.  But we must drop our
@@ -342,6 +337,11 @@ static int virtio_gpu_resource_info_ioctl(struct drm_device *dev, void *data,
 	 */
 	drm_gem_object_put_unlocked(obj);
 
+	return 0;
+}
+
+static int virtio_gpu_resource_info_ioctl(struct drm_device *dev, void *data,
+					  struct drm_file *file_priv)
 {
 	struct drm_virtgpu_resource_info *ri = data;
 	struct drm_gem_object *gobj = NULL;
