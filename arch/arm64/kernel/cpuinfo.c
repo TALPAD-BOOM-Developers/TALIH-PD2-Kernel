@@ -92,7 +92,6 @@ static const char *const hwcap_str[] = {
 	"ilrcpc",
 	"flagm",
 	"ssbs",
-	"sb",
 	NULL
 };
 
