@@ -904,9 +904,31 @@ static void himax_ts_isr_func(struct himax_ts_data *ts)
 	himax_ts_work(ts);
 }
 
+/*
+ * With edge-triggered IRQ, a frame can arrive while the threaded handler is
+ * still running and its edge is coalesced.  Drain any frame that is still
+ * pending (IRQ line held low) before returning, so fast multi-touch streams
+ * do not lose points.
+ */
+static void himax_ts_drain_pending(struct himax_ts_data *ts)
+{
+	int loops = 8;
+
+	if (!ts->pdata || !gpio_is_valid(ts->pdata->gpio_irq))
+		return;
+
+	while (loops-- && !himax_int_gpio_read(ts->pdata->gpio_irq))
+		himax_ts_work(ts);
+}
+
 irqreturn_t himax_ts_thread(int irq, void *ptr)
 {
-	himax_ts_isr_func((struct himax_ts_data *)ptr);
+	struct himax_ts_data *ts = ptr;
+
+	himax_ts_isr_func(ts);
+
+	/* Report every frame already queued in the controller. */
+	himax_ts_drain_pending(ts);
 
 	return IRQ_HANDLED;
 }
@@ -1106,8 +1128,13 @@ int tct_set_gesture_en(struct device *dev, int enable)
 
 	tct_gesture_en = enable;
 	ts->SMWP_enable = enable;
-	if (hx_s_core_fp._set_SMWP_enable)
-		hx_s_core_fp._set_SMWP_enable(enable, ts->suspended);
+	/*
+	 * Do not arm SMWP while the display is active.  It is armed by
+	 * himax_touch_update_power_mode() on suspend, which prevents the
+	 * gesture engine from swallowing the first touch after idle.
+	 */
+	if (hx_s_core_fp._set_SMWP_enable && ts->suspended)
+		hx_s_core_fp._set_SMWP_enable(enable, true);
 
 	/*
 	 * TALIH: 唤醒手势需同步启用, 否则驱动在 himax_gesture_report

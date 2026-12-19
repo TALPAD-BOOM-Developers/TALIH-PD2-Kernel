@@ -148,6 +148,26 @@ EXPORT_SYMBOL(g_target_report_data);
 static void himax_report_all_leave_event(struct himax_ts_data *ts);
 /*ts_work about end*/
 
+/*
+ * HX83121A FW idle mode makes the first touch only wake the scan engine; that
+ * touch is not reported to Android.  Keep the engine out of idle while the
+ * display is active.  Also keep SMWP gesture recognition disabled while
+ * active so normal taps are never consumed as a wake gesture; arm it again
+ * only for the suspended/gesture path.
+ */
+static void himax_touch_update_power_mode(struct himax_ts_data *ts, bool active)
+{
+	if (!hx_s_ic_data || !hx_s_ts)
+		return;
+
+	if (hx_s_core_fp._idle_mode)
+		hx_s_core_fp._idle_mode(active ? 1 : 0);
+
+	if (hx_s_core_fp._set_SMWP_enable)
+		hx_s_core_fp._set_SMWP_enable(active ? 0 : ts->SMWP_enable,
+					      !active);
+}
+
 unsigned long FW_VER_MAJ_FLASH_ADDR;
 EXPORT_SYMBOL(FW_VER_MAJ_FLASH_ADDR);
 
@@ -2620,7 +2640,7 @@ static void himax_report_all_leave_event(struct himax_ts_data *ts)
 static void himax_point_report(struct himax_ts_data *ts)
 {
 	int i;
-	bool valid;
+	bool valid, any_valid = false;
 
 
 	if (g_ts_dbg != 0) {
@@ -2628,7 +2648,8 @@ static void himax_point_report(struct himax_ts_data *ts)
 			__func__, hx_s_touch_data->finger_num);
 	}
 	for (i = 0; i < ts->nFinger_support; i++) {
-		if (g_target_report_data->p[i].x >= 0
+		if (g_target_report_data->p[i].id &&
+		    g_target_report_data->p[i].x >= 0
 		&& g_target_report_data->p[i].x <= ts->pdata->abs_x_max
 		&& g_target_report_data->p[i].y >= 0
 		&& g_target_report_data->p[i].y <= ts->pdata->abs_y_max)
@@ -2638,6 +2659,7 @@ static void himax_point_report(struct himax_ts_data *ts)
 		if (g_ts_dbg != 0)
 			I("valid=%d\n", valid);
 		if (valid) {
+			any_valid = true;
 			if (g_ts_dbg != 0) {
 				I("report_data->x[i]=%d,y[i]=%d,w[i]=%d",
 					g_target_report_data->p[i].x,
@@ -2683,7 +2705,7 @@ static void himax_point_report(struct himax_ts_data *ts)
 		}
 	}
 #if !defined(HX_PROTOCOL_A)
-	input_report_key(ts->input_dev, BTN_TOUCH, 1);
+	input_report_key(ts->input_dev, BTN_TOUCH, any_valid ? 1 : 0);
 #endif
 	input_sync(ts->input_dev);
 
@@ -3325,6 +3347,9 @@ int himax_chip_common_init(void)
 	ts->HSEN_enable = 0;
 #endif
 
+	/* Keep the touch engine out of FW idle/SMWP while the display is on. */
+	himax_touch_update_power_mode(ts, true);
+
 	if (himax_common_proc_init()) {
 		E(" %s: himax_common proc_init failed!\n", __func__);
 		goto err_creat_proc_file_failed;
@@ -3504,6 +3529,9 @@ int himax_chip_common_suspend(struct himax_ts_data *ts)
 		goto END;
 	}
 
+	/* Screen is going off: allow FW idle and arm SMWP gestures. */
+	himax_touch_update_power_mode(ts, false);
+
 	hx_s_core_fp._suspend_proc(ts->suspended);
 
 	if (ts->SMWP_enable) {
@@ -3584,6 +3612,10 @@ int himax_chip_common_resume(struct himax_ts_data *ts)
 #endif
 
 	hx_s_core_fp._resume_proc(ts->suspended);
+
+	/* Back to active reporting: no FW idle, no SMWP gesture takeover. */
+	himax_touch_update_power_mode(ts, true);
+
 	himax_report_all_leave_event(ts);
 	himax_int_enable(1);
 /*

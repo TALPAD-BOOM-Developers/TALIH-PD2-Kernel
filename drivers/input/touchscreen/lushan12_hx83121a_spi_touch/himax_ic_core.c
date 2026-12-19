@@ -2350,7 +2350,12 @@ void himax_mcu_resend_cmd_func(bool suspended)
 	struct himax_ts_data *ts = hx_s_ts;
 #endif
 #if defined(HX_SMART_WAKEUP)
-	hx_s_core_fp._set_SMWP_enable(ts->SMWP_enable, suspended);
+	/*
+	 * Only arm SMWP while actually suspended; on resume keep the gesture
+	 * engine off so the first active tap is reported as a finger event.
+	 */
+	hx_s_core_fp._set_SMWP_enable(suspended ? ts->SMWP_enable : 0,
+				      suspended);
 #endif
 #if defined(HX_HIGH_SENSE)
 	hx_s_core_fp._set_HSEN_enable(ts->HSEN_enable, suspended);
