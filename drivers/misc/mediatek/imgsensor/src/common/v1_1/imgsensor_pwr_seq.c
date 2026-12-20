@@ -38,6 +38,33 @@ struct IMGSENSOR_HW_POWER_SEQ sensor_power_sequence[] = {
 		},
 	},
 #endif
+#if defined(CXTVM18B10_GC08A3_MIPI_RAW)
+	{
+		SENSOR_DRVNAME_CXTVM18B10_GC08A3_MIPI_RAW,
+		{
+			{RST, Vol_Low, 1},
+			{SensorMCLK, Vol_High, 1},
+			{AFVDD, Vol_2800, 0},
+			{DOVDD, Vol_1800, 0},
+			{DVDD, Vol_1200, 0},
+			{AVDD, Vol_2800, 1},
+			{RST, Vol_High, 1},
+		},
+	},
+#endif
+#if defined(CXTVB18B09_GC08A3_MIPI_RAW)
+	{
+		SENSOR_DRVNAME_CXTVB18B09_GC08A3_MIPI_RAW,
+		{
+			{RST, Vol_Low, 1},
+			{SensorMCLK, Vol_High, 1},
+			{DOVDD, Vol_1800, 0},
+			{DVDD, Vol_1200, 0},
+			{AVDD, Vol_2800, 1},
+			{RST, Vol_High, 1},
+		},
+	},
+#endif
 #if defined(TSPPKCF3290_GC13A0_MIPI_RAW)
 	{
 		SENSOR_DRVNAME_TSPPKCF3290_GC13A0_MIPI_RAW,

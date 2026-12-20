@@ -1416,6 +1416,7 @@ static kal_uint32 set_test_pattern_mode(kal_bool enable)
 
 #define GC08A3_OTP_BUF_SIZE 1890
 static kal_uint8 gc08a3_otp_buf[GC08A3_OTP_BUF_SIZE];
+static kal_uint8 gc08a3_otp_module_flag;
 
 static const kal_uint8 gc_common_part_number_data[0x200] = {
 	0xa3, 0x08, 0x00, 0x00, 0x65, 0x64, 0x06, 0x26, 0x00, 0x00, 0x00, 0x00, 0x75, 0x6f, 0x69, 0x6e,
@@ -1527,6 +1528,7 @@ static void gc08a3_otp_check_and_update(kal_uint32 *sensor_id)
 	kal_uint32 status = 0;
 
 	memset(gc08a3_otp_buf, 0, sizeof(gc08a3_otp_buf));
+	gc08a3_otp_module_flag = 0;
 
 	gc08a3_otp_unlock();
 
@@ -1546,6 +1548,7 @@ static void gc08a3_otp_check_and_update(kal_uint32 *sensor_id)
 		if (gc08a3_otp_checksum(tmp, 9) != tmp[9])
 			status = 1;
 		else {
+			gc08a3_otp_module_flag = tmp[0];
 			if (tmp[0] == 0x48 && (tmp[4] == 0xc4 && tmp[5] == 0xe3 && tmp[6] == 0x1b))
 				status = 7;
 			else
@@ -1632,6 +1635,8 @@ static void gc08a3_otp_check_and_update(kal_uint32 *sensor_id)
 		*sensor_id |= 0x1000000;
 	} else {
 		pr_err("gc08a3,check OTP fail status=0x%x\n", status);
+		if (gc08a3_otp_module_flag != 0x48)
+			*sensor_id = 0;
 	}
 }
 

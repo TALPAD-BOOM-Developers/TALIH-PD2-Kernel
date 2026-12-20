@@ -619,6 +619,8 @@
 #define SENSOR_DRVNAME_TSPPK8A3288_GC08A3_MIPI_RAW         "tsppk8a3288_gc08a3_mipi_raw"
 #define SENSOR_DRVNAME_TSPPK8F3287_GC08A3_MIPI_RAW         "tsppk8f3287_gc08a3_mipi_raw"
 #define SENSOR_DRVNAME_TSPPKCF3290_GC13A0_MIPI_RAW         "tsppkcf3290_gc13a0_mipi_raw"
+#define SENSOR_DRVNAME_CXTVM18B10_GC08A3_MIPI_RAW        "cxtvm18b10_gc08a3_mipi_raw"
+#define SENSOR_DRVNAME_CXTVB18B09_GC08A3_MIPI_RAW        "cxtvb18b09_gc08a3_mipi_raw"
 
 /******************************************************************************
  *
