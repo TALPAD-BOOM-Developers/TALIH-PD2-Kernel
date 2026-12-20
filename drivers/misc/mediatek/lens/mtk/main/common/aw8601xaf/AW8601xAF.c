@@ -221,7 +221,6 @@ int AW8601xAF_SetI2Cclient(struct i2c_client *pstAF_I2Cclient,
 			   spinlock_t *pAF_SpinLock, int *pAF_Opened)
 {
 	int loop = 0;
-	int ret = -EINVAL;
 	unsigned char chip_id = 0;
 	unsigned char val;
 	unsigned char buf[4];
