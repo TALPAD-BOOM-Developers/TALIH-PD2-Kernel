@@ -893,6 +893,39 @@ void himax_mcu_idle_mode(int disable)
 	I("%s: setting OK!\n", __func__);
 }
 
+/*
+ * The idle-mode command is only latched when the touch firmware starts.
+ * Stop the firmware, program idle mode, then restart it without a pin reset
+ * (keeping the flash-reload override until the firmware is running).  The
+ * reload setting is restored afterwards so a later exception reset still
+ * reinitialises the firmware normally.
+ */
+void himax_mcu_apply_idle_mode(int disable)
+{
+	if (!hx_s_core_fp._sense_off || !hx_s_core_fp._sense_on ||
+	    !hx_s_core_fp._idle_mode || !hx_s_core_fp._reload_disable) {
+		if (hx_s_core_fp._idle_mode)
+			hx_s_core_fp._idle_mode(disable);
+		return;
+	}
+
+	if (!hx_s_core_fp._sense_off(true)) {
+		E("%s: fail to stop firmware, skip idle_mode=%d\n",
+			__func__, disable);
+		return;
+	}
+
+	hx_s_core_fp._idle_mode(disable);
+	hx_s_core_fp._reload_disable(1);
+	hx_s_core_fp._sense_on(0x01);
+	/* Let FW pass its startup config stage before re-enabling flash reload. */
+	msleep(20);
+	hx_s_core_fp._reload_disable(0);
+
+	I("%s: FW idle mode %s\n", __func__,
+		disable ? "disabled" : "enabled");
+}
+
 void himax_mcu_reload_disable(int disable)
 {
 	uint8_t tmp_data[DATA_LEN_4];

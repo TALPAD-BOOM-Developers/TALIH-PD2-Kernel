@@ -149,23 +149,28 @@ static void himax_report_all_leave_event(struct himax_ts_data *ts);
 /*ts_work about end*/
 
 /*
- * HX83121A FW idle mode makes the first touch only wake the scan engine; that
- * touch is not reported to Android.  Keep the engine out of idle while the
- * display is active.  Also keep SMWP gesture recognition disabled while
- * active so normal taps are never consumed as a wake gesture; arm it again
- * only for the suspended/gesture path.
+ * Keep HX83121A FW out of idle while the display is active.  Writing the
+ * idle-mode password while the firmware is already running is ignored by the
+ * controller; the firmware only latches it during startup, so stop/restart
+ * the FW around the configuration.  Also keep SMWP gesture recognition
+ * disabled while active so normal taps are never consumed as a wake gesture;
+ * arm it again only for the suspended/gesture path.
  */
 static void himax_touch_update_power_mode(struct himax_ts_data *ts, bool active)
 {
 	if (!hx_s_ic_data || !hx_s_ts)
 		return;
 
-	if (hx_s_core_fp._idle_mode)
-		hx_s_core_fp._idle_mode(active ? 1 : 0);
-
-	if (hx_s_core_fp._set_SMWP_enable)
-		hx_s_core_fp._set_SMWP_enable(active ? 0 : ts->SMWP_enable,
-					      !active);
+	if (active) {
+		himax_mcu_apply_idle_mode(1);
+		if (hx_s_core_fp._set_SMWP_enable)
+			hx_s_core_fp._set_SMWP_enable(0, false);
+	} else {
+		if (hx_s_core_fp._idle_mode)
+			hx_s_core_fp._idle_mode(0);
+		if (hx_s_core_fp._set_SMWP_enable)
+			hx_s_core_fp._set_SMWP_enable(ts->SMWP_enable, true);
+	}
 }
 
 unsigned long FW_VER_MAJ_FLASH_ADDR;
@@ -1301,6 +1306,11 @@ static void himax_excp_hw_reset(void)
 #else
 	hx_s_core_fp._excp_ic_reset();
 #endif
+	/* Let the rebooted FW settle, then restore active idle-disabled mode. */
+	if (hx_s_ts && !hx_s_ts->suspended) {
+		msleep(50);
+		himax_touch_update_power_mode(hx_s_ts, true);
+	}
 	himax_report_all_leave_event(hx_s_ts);
 	if (hx_s_ts->diag_cmd != 0)
 		hx_s_core_fp._diag_register_set(hx_s_ts->diag_cmd,
@@ -3086,6 +3096,8 @@ static void himax_boot_upgrade(struct work_struct *work)
 #endif
 
 END:
+	if (hx_s_ts)
+		himax_touch_update_power_mode(hx_s_ts, true);
 	ic_boot_done = 1;
 	himax_int_enable(1);
 }
@@ -3346,9 +3358,6 @@ int himax_chip_common_init(void)
 #if defined(HX_HIGH_SENSE)
 	ts->HSEN_enable = 0;
 #endif
-
-	/* Keep the touch engine out of FW idle/SMWP while the display is on. */
-	himax_touch_update_power_mode(ts, true);
 
 	if (himax_common_proc_init()) {
 		E(" %s: himax_common proc_init failed!\n", __func__);

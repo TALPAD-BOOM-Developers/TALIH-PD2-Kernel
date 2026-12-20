@@ -722,6 +722,7 @@ extern void himax_mcu_set_HSEN_enable(uint8_t HSEN_enable, bool suspended);
 extern void himax_mcu_usb_detect_set(const uint8_t *cable_config);
 extern int himax_mcu_chip_self_test(struct seq_file *s, void *v);
 extern void himax_mcu_idle_mode(int disable);
+extern void himax_mcu_apply_idle_mode(int disable);
 extern void himax_mcu_reload_disable(int disable);
 extern int himax_mcu_read_ic_trigger_type(void);
 extern int himax_mcu_read_i2c_status(void);

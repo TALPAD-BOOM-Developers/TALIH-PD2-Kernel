@@ -907,23 +907,6 @@ static void himax_ts_isr_func(struct himax_ts_data *ts)
 	himax_ts_work(ts);
 }
 
-/*
- * With edge-triggered IRQ, a frame can arrive while the threaded handler is
- * still running and its edge is coalesced.  Drain any frame that is still
- * pending (IRQ line held low) before returning, so fast multi-touch streams
- * do not lose points.
- */
-static void himax_ts_drain_pending(struct himax_ts_data *ts)
-{
-	int loops = 8;
-
-	if (!ts->pdata || !gpio_is_valid(ts->pdata->gpio_irq))
-		return;
-
-	while (loops-- && !himax_int_gpio_read(ts->pdata->gpio_irq))
-		himax_ts_work(ts);
-}
-
 irqreturn_t himax_ts_thread(int irq, void *ptr)
 {
 	struct himax_ts_data *ts = ptr;
@@ -941,9 +924,6 @@ irqreturn_t himax_ts_thread(int irq, void *ptr)
 	}
 
 	himax_ts_isr_func(ts);
-
-	/* Report every frame already queued in the controller. */
-	himax_ts_drain_pending(ts);
 
 	return IRQ_HANDLED;
 }
