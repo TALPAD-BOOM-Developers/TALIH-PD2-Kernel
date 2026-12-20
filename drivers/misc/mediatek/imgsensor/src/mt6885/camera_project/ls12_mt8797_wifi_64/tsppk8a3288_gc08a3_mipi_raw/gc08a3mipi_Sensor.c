@@ -1522,7 +1522,8 @@ static void gc08a3_otp_check_and_update(kal_uint32 *sensor_id)
 {
 	kal_uint8 flag = 0;
 	kal_uint8 tmp[10];
-	kal_uint8 start = 0, csum = 0, flagbyte = 1;
+	kal_uint16 start = 0, csum = 0;
+	kal_uint8 flagbyte = 1;
 	kal_uint32 status = 0;
 
 	memset(gc08a3_otp_buf, 0, sizeof(gc08a3_otp_buf));
