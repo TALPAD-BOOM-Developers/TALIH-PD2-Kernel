@@ -169,19 +169,14 @@ static inline int getAFInfo(__user struct stAF_MotorInfo *pstMotorInfo)
 static int initdrv(void)
 {
 	int i4RetValue = 0;
+	unsigned int i = 0;
+	static const unsigned short init_pos[] = { 0, 60, 120, 180, 240 };
 	char puSendCmd0[2] = { 0x02, 0x01 };
 	char puSendCmd1[2] = { 0x02, 0x00 };
 	char puSendCmd2[2] = { 0x02, 0x02 };
 	char puSendCmd3[2] = { 0x06, 0x40 };
-	char puSendCmd4[2] = { 0x07, 0x60 };
-	char puSendCmd5[2] = { 0x03, 0x01 };
-	char puSendCmd6[2] = { 0x04, 0x7A };
+	char puSendCmd4[2] = { 0x07, 0x03 };
 
-//    if(!strcmp(CamNameB_module_name, "HI846:TSP:8M:ASA8001132C1")||!strcmp(CamNameB_module_name, "GC08A3:UNIMAGE:8M:AWC2718M12C1"))
-//    {
-//        puSendCmd4[0] =0x07;
-//		puSendCmd4[1] =0x0F;
-//    }
 	i4RetValue = i2c_master_send(g_pstAF_I2Cclient, puSendCmd0, 2);
 	if (i4RetValue < 0) {
 		pr_err("%d i2c_master_send failed\n", __LINE__);
@@ -194,11 +189,6 @@ static int initdrv(void)
 		return -1;
 	}
 	mdelay(1);
-
-#if 0
-	i4RetValue = i2c_master_send(g_pstAF_I2Cclient, puSendCmd1, 2);
-	return i4RetValue;
-#endif
 
 	i4RetValue = i2c_master_send(g_pstAF_I2Cclient, puSendCmd2, 2);
 	if (i4RetValue < 0) {
@@ -219,19 +209,16 @@ static int initdrv(void)
 		return -1;
 	}
 
-	i4RetValue = i2c_master_send(g_pstAF_I2Cclient, puSendCmd5, 2);
-	if (i4RetValue < 0) {
-		pr_err("%d i2c_master_send failed\n", __LINE__);
-		return -1;
+	for (i = 0; i < sizeof(init_pos) / sizeof(init_pos[0]); i++) {
+		i4RetValue = s4AF_WriteReg(init_pos[i]);
+		if (i4RetValue < 0) {
+			pr_err("set I2C failed when moving the motor\n");
+			return -1;
+		}
+		msleep(10);
 	}
 
-	i4RetValue = i2c_master_send(g_pstAF_I2Cclient, puSendCmd6, 2);
-	if (i4RetValue < 0) {
-		pr_err("%d i2c_master_send failed\n", __LINE__);
-		return -1;
-	}
-
-	LOG_INF("%d g_bootPdFlag %d\n", __LINE__,g_bootPdFlag);
+	LOG_INF("%d g_bootPdFlag %d\n", __LINE__, g_bootPdFlag);
 	return i4RetValue;
 }
 

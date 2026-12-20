@@ -99,14 +99,14 @@ static struct imgsensor_info_struct imgsensor_info = {
 	.hs_video = {
 		.pclk = 280000000,
 		.linelength = 3640,
-		.framelength = 2548,
+		.framelength = 1282,
 		.startx = 0,
 		.starty = 0,
 		.grabwindow_width = 1632,
 		.grabwindow_height = 1224,
 		.mipi_data_lp2hs_settle_dc = 85,
 		.mipi_pixel_rate = 136800000,
-		.max_framerate = 300,
+		.max_framerate = 600,
 	},
 	.slim_video = {
 		.pclk = 280000000,
@@ -136,7 +136,7 @@ static struct imgsensor_info_struct imgsensor_info = {
 	.ihdr_support = 0,	/* 1, support; 0,not support */
 	.ihdr_le_firstline = 0,	/* 1, le first ; 0, se first */
 	.temperature_support = 0,/* 1, support; 0, not support */
-	.sensor_mode_num = 5,	/* support sensor mode num */
+	.sensor_mode_num = 7,	/* support sensor mode num */
 	.cap_delay_frame = 2,	/* enter capture delay frame num */
 	.pre_delay_frame = 2,	/* enter preview delay frame num */
 	.video_delay_frame = 2,	/* enter video delay frame num */
@@ -1309,6 +1309,31 @@ static kal_uint16 gc08a3_1280x720_addr_data[] = {
 };
 
 
+static kal_uint16 gc08a3_1632x1224_60fps_addr_data[] = {
+	0x031c, 0x0060, 0x0337, 0x0004, 0x0335, 0x0055, 0x0336, 0x0072, 0x0383, 0x00bb, 0x031a, 0x0000, 0x0321, 0x0010, 0x0327, 0x0003,
+	0x0325, 0x0040, 0x0326, 0x0023, 0x0314, 0x0011, 0x0315, 0x00d6, 0x0316, 0x0001, 0x0334, 0x0040, 0x0324, 0x0042, 0x031c, 0x0000,
+	0x031c, 0x009f, 0x0344, 0x0000, 0x0345, 0x0006, 0x0346, 0x0000, 0x0347, 0x0004, 0x0348, 0x000c, 0x0349, 0x00d0, 0x034a, 0x0009,
+	0x034b, 0x009c, 0x0202, 0x0003, 0x0203, 0x0000, 0x0340, 0x0004, 0x0341, 0x00fc, 0x0342, 0x0007, 0x0343, 0x001c, 0x0226, 0x0000,
+	0x0227, 0x0006, 0x0e38, 0x0049, 0x0210, 0x0053, 0x0218, 0x0080, 0x0241, 0x008c, 0x0392, 0x003b, 0x031c, 0x0080, 0x03fe, 0x0010,
+	0x03fe, 0x0000, 0x031c, 0x009f, 0x03fe, 0x0000, 0x03fe, 0x0000, 0x03fe, 0x0000, 0x03fe, 0x0000, 0x031c, 0x0080, 0x03fe, 0x0010,
+	0x03fe, 0x0000, 0x031c, 0x009f, 0x00a2, 0x0000, 0x00a3, 0x0000, 0x00ab, 0x0000, 0x00ac, 0x0000, 0x05a0, 0x0082, 0x05ac, 0x0000,
+	0x05ad, 0x0001, 0x05ae, 0x0000, 0x0800, 0x000a, 0x0801, 0x0014, 0x0802, 0x0028, 0x0803, 0x0034, 0x0804, 0x000e, 0x0805, 0x0033,
+	0x0806, 0x0003, 0x0807, 0x008a, 0x0808, 0x0050, 0x0809, 0x0000, 0x080a, 0x0034, 0x080b, 0x0003, 0x080c, 0x0026, 0x080d, 0x0003,
+	0x080e, 0x0018, 0x080f, 0x0003, 0x0810, 0x0010, 0x0811, 0x0003, 0x0812, 0x0000, 0x0813, 0x0000, 0x0814, 0x0001, 0x0815, 0x0000,
+	0x0816, 0x0001, 0x0817, 0x0000, 0x0818, 0x0000, 0x0819, 0x000a, 0x081a, 0x0001, 0x081b, 0x006c, 0x081c, 0x0000, 0x081d, 0x000b,
+	0x081e, 0x0002, 0x081f, 0x0000, 0x0820, 0x0000, 0x0821, 0x000c, 0x0822, 0x0002, 0x0823, 0x00d9, 0x0824, 0x0000, 0x0825, 0x000d,
+	0x0826, 0x0003, 0x0827, 0x00f0, 0x0828, 0x0000, 0x0829, 0x000e, 0x082a, 0x0005, 0x082b, 0x0094, 0x082c, 0x0009, 0x082d, 0x006e,
+	0x082e, 0x0007, 0x082f, 0x00e6, 0x0830, 0x0010, 0x0831, 0x000e, 0x0832, 0x000b, 0x0833, 0x002c, 0x0834, 0x0014, 0x0835, 0x00ae,
+	0x0836, 0x000f, 0x0837, 0x00c4, 0x0838, 0x0018, 0x0839, 0x000e, 0x05ac, 0x0001, 0x059a, 0x0000, 0x059b, 0x0000, 0x059c, 0x0001,
+	0x0598, 0x0000, 0x0597, 0x0014, 0x05ab, 0x0009, 0x05a4, 0x0002, 0x05a3, 0x0005, 0x05a0, 0x00c2, 0x0207, 0x00c4, 0x0204, 0x0004,
+	0x0205, 0x0000, 0x0050, 0x005c, 0x0051, 0x0044, 0x009a, 0x0000, 0x0351, 0x0000, 0x0352, 0x0004, 0x0353, 0x0000, 0x0354, 0x0004,
+	0x034c, 0x0006, 0x034d, 0x0060, 0x034e, 0x0004, 0x034f, 0x00c8, 0x0114, 0x0003, 0x0180, 0x0067, 0x0181, 0x00f0, 0x0185, 0x0001,
+	0x0115, 0x0030, 0x011b, 0x0012, 0x011c, 0x0012, 0x0121, 0x0002, 0x0122, 0x0003, 0x0123, 0x0009, 0x0124, 0x0000, 0x0125, 0x0008,
+	0x0126, 0x0005, 0x0129, 0x0003, 0x012a, 0x0002, 0x012b, 0x0005, 0x0a73, 0x0060, 0x0a70, 0x0011, 0x0313, 0x0080, 0x0aff, 0x0000,
+	0x0aff, 0x0000, 0x0aff, 0x0000, 0x0aff, 0x0000, 0x0aff, 0x0000, 0x0aff, 0x0000, 0x0aff, 0x0000, 0x0aff, 0x0000, 0x0a70, 0x0000,
+	0x00a4, 0x0080, 0x0316, 0x0001, 0x0a67, 0x0000, 0x0084, 0x0010, 0x0102, 0x0009,
+};
+
 static void sensor_init(void)
 {
 	pr_debug("[%s] init_start\n", __func__);
@@ -1343,9 +1368,9 @@ static void normal_video_setting(kal_uint16 currefps)
 
 static void hs_video_setting(void)
 {
-	pr_debug("[%s] hs_video_Start, 1632x1224@30.19fps\n", __func__);
-	table_write_cmos_sensor(gc08a3_1632x1224_addr_data,
-		sizeof(gc08a3_1632x1224_addr_data)/sizeof(kal_uint16));
+	pr_debug("[%s] hs_video_Start, 1632x1224@60fps\n", __func__);
+	table_write_cmos_sensor(gc08a3_1632x1224_60fps_addr_data,
+		sizeof(gc08a3_1632x1224_60fps_addr_data)/sizeof(kal_uint16));
 	pr_debug("[%s] hs_video_End\n", __func__);
 }
 
@@ -1686,6 +1711,15 @@ get_resolution(MSDK_SENSOR_RESOLUTION_INFO_STRUCT *sensor_resolution)
 	sensor_resolution->SensorSlimVideoHeight =
 		imgsensor_info.slim_video.grabwindow_height;
 
+	sensor_resolution->SensorCustom1Width =
+		imgsensor_info.cap.grabwindow_width;
+	sensor_resolution->SensorCustom1Height =
+		imgsensor_info.cap.grabwindow_height;
+	sensor_resolution->SensorCustom2Width =
+		imgsensor_info.hs_video.grabwindow_width;
+	sensor_resolution->SensorCustom2Height =
+		imgsensor_info.hs_video.grabwindow_height;
+
 
 	return ERROR_NONE;
 }
@@ -1794,6 +1828,20 @@ static kal_uint32 get_info(enum MSDK_SCENARIO_ID_ENUM scenario_id,
 			imgsensor_info.slim_video.mipi_data_lp2hs_settle_dc;
 
 		break;
+	case MSDK_SCENARIO_ID_CUSTOM1:
+		sensor_info->SensorGrabStartX = imgsensor_info.cap.startx;
+		sensor_info->SensorGrabStartY = imgsensor_info.cap.starty;
+
+		sensor_info->MIPIDataLowPwr2HighSpeedSettleDelayCount =
+			imgsensor_info.cap.mipi_data_lp2hs_settle_dc;
+		break;
+	case MSDK_SCENARIO_ID_CUSTOM2:
+		sensor_info->SensorGrabStartX = imgsensor_info.hs_video.startx;
+		sensor_info->SensorGrabStartY = imgsensor_info.hs_video.starty;
+
+		sensor_info->MIPIDataLowPwr2HighSpeedSettleDelayCount =
+			imgsensor_info.hs_video.mipi_data_lp2hs_settle_dc;
+		break;
 	default:
 		sensor_info->SensorGrabStartX = imgsensor_info.pre.startx;
 		sensor_info->SensorGrabStartY = imgsensor_info.pre.starty;
@@ -1830,6 +1878,12 @@ static kal_uint32 control(enum MSDK_SCENARIO_ID_ENUM scenario_id,
 		break;
 	case MSDK_SCENARIO_ID_SLIM_VIDEO:
 		slim_video(image_window, sensor_config_data);
+		break;
+	case MSDK_SCENARIO_ID_CUSTOM1:
+		capture(image_window, sensor_config_data);
+		break;
+	case MSDK_SCENARIO_ID_CUSTOM2:
+		hs_video(image_window, sensor_config_data);
 		break;
 	default:
 		pr_debug("Error ScenarioId setting");
@@ -1907,6 +1961,7 @@ static kal_uint32 set_max_framerate_by_scenario(
 			set_dummy();
 		break;
 	case MSDK_SCENARIO_ID_CAMERA_CAPTURE_JPEG:
+	case MSDK_SCENARIO_ID_CUSTOM1:
 	if (imgsensor.current_fps != imgsensor_info.cap.max_framerate)
 		pr_debug(
 			"Warning: current_fps %d fps is not support, so use cap's setting: %d fps!\n"
@@ -1927,6 +1982,7 @@ static kal_uint32 set_max_framerate_by_scenario(
 			set_dummy();
 		break;
 	case MSDK_SCENARIO_ID_HIGH_SPEED_VIDEO:
+	case MSDK_SCENARIO_ID_CUSTOM2:
 		frame_length = imgsensor_info.hs_video.pclk / framerate * 10
 				/ imgsensor_info.hs_video.linelength;
 		spin_lock(&imgsensor_drv_lock);
@@ -1992,9 +2048,11 @@ static kal_uint32 get_default_framerate_by_scenario(
 		*framerate = imgsensor_info.normal_video.max_framerate;
 		break;
 	case MSDK_SCENARIO_ID_CAMERA_CAPTURE_JPEG:
+	case MSDK_SCENARIO_ID_CUSTOM1:
 		*framerate = imgsensor_info.cap.max_framerate;
 		break;
 	case MSDK_SCENARIO_ID_HIGH_SPEED_VIDEO:
+	case MSDK_SCENARIO_ID_CUSTOM2:
 		*framerate = imgsensor_info.hs_video.max_framerate;
 		break;
 	case MSDK_SCENARIO_ID_SLIM_VIDEO:
@@ -2043,6 +2101,7 @@ static kal_uint32 feature_control(MSDK_SENSOR_FEATURE_ENUM feature_id,
 	case SENSOR_FEATURE_GET_PIXEL_CLOCK_FREQ_BY_SCENARIO:
 		switch (*feature_data) {
 		case MSDK_SCENARIO_ID_CAMERA_CAPTURE_JPEG:
+		case MSDK_SCENARIO_ID_CUSTOM1:
 			*(MUINT32 *)(uintptr_t)(*(feature_data + 1))
 				= imgsensor_info.cap.pclk;
 			break;
@@ -2051,6 +2110,7 @@ static kal_uint32 feature_control(MSDK_SENSOR_FEATURE_ENUM feature_id,
 				= imgsensor_info.normal_video.pclk;
 			break;
 		case MSDK_SCENARIO_ID_HIGH_SPEED_VIDEO:
+		case MSDK_SCENARIO_ID_CUSTOM2:
 			*(MUINT32 *)(uintptr_t)(*(feature_data + 1))
 				= imgsensor_info.hs_video.pclk;
 			break;
@@ -2068,6 +2128,7 @@ static kal_uint32 feature_control(MSDK_SENSOR_FEATURE_ENUM feature_id,
 	case SENSOR_FEATURE_GET_PERIOD_BY_SCENARIO:
 		switch (*feature_data) {
 		case MSDK_SCENARIO_ID_CAMERA_CAPTURE_JPEG:
+		case MSDK_SCENARIO_ID_CUSTOM1:
 			*(MUINT32 *)(uintptr_t)(*(feature_data + 1))
 			= (imgsensor_info.cap.framelength << 16)
 				+ imgsensor_info.cap.linelength;
@@ -2078,6 +2139,7 @@ static kal_uint32 feature_control(MSDK_SENSOR_FEATURE_ENUM feature_id,
 				+ imgsensor_info.normal_video.linelength;
 			break;
 		case MSDK_SCENARIO_ID_HIGH_SPEED_VIDEO:
+		case MSDK_SCENARIO_ID_CUSTOM2:
 			*(MUINT32 *)(uintptr_t)(*(feature_data + 1))
 			= (imgsensor_info.hs_video.framelength << 16)
 				+ imgsensor_info.hs_video.linelength;
@@ -2184,6 +2246,7 @@ static kal_uint32 feature_control(MSDK_SENSOR_FEATURE_ENUM feature_id,
 
 		switch (*feature_data_32) {
 		case MSDK_SCENARIO_ID_CAMERA_CAPTURE_JPEG:
+		case MSDK_SCENARIO_ID_CUSTOM1:
 			memcpy((void *)wininfo,
 				(void *)&imgsensor_winsize_info[1],
 				sizeof(struct SENSOR_WINSIZE_INFO_STRUCT));
@@ -2194,6 +2257,7 @@ static kal_uint32 feature_control(MSDK_SENSOR_FEATURE_ENUM feature_id,
 				sizeof(struct SENSOR_WINSIZE_INFO_STRUCT));
 			break;
 		case MSDK_SCENARIO_ID_HIGH_SPEED_VIDEO:
+		case MSDK_SCENARIO_ID_CUSTOM2:
 			memcpy((void *)wininfo,
 			(void *)&imgsensor_winsize_info[3],
 			sizeof(struct SENSOR_WINSIZE_INFO_STRUCT));
@@ -2260,6 +2324,7 @@ static kal_uint32 feature_control(MSDK_SENSOR_FEATURE_ENUM feature_id,
 	{
 		switch (*feature_data) {
 		case MSDK_SCENARIO_ID_CAMERA_CAPTURE_JPEG:
+		case MSDK_SCENARIO_ID_CUSTOM1:
 			*(MUINT32 *)(uintptr_t)(*(feature_data + 1))
 				= imgsensor_info.cap.mipi_pixel_rate;
 			break;
@@ -2268,6 +2333,7 @@ static kal_uint32 feature_control(MSDK_SENSOR_FEATURE_ENUM feature_id,
 				= imgsensor_info.normal_video.mipi_pixel_rate;
 			break;
 		case MSDK_SCENARIO_ID_HIGH_SPEED_VIDEO:
+		case MSDK_SCENARIO_ID_CUSTOM2:
 			*(MUINT32 *)(uintptr_t)(*(feature_data + 1))
 				= imgsensor_info.hs_video.mipi_pixel_rate;
 			break;
