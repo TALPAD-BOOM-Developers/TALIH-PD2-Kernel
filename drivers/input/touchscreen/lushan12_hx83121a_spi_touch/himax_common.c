@@ -162,12 +162,22 @@ static void himax_touch_update_power_mode(struct himax_ts_data *ts, bool active)
 		return;
 
 	if (active) {
-		himax_mcu_apply_idle_mode(1);
+		uint8_t mode_status[DATA_LEN_4] = {0};
+		bool idle_disabled = false;
+
+		if (hx_s_core_fp._register_read) {
+			hx_s_core_fp._register_read(
+				hx_s_ic_setup._addr_fw_mode_status,
+				mode_status, DATA_LEN_4);
+			idle_disabled =
+				(mode_status[0] == hx_s_ic_setup._para_idle_dis);
+		}
+		if (!idle_disabled)
+			himax_mcu_apply_idle_mode(1);
 		if (hx_s_core_fp._set_SMWP_enable)
 			hx_s_core_fp._set_SMWP_enable(0, false);
 	} else {
-		if (hx_s_core_fp._idle_mode)
-			hx_s_core_fp._idle_mode(0);
+		/* Keep idle disable across suspend; only arm/disarm gestures. */
 		if (hx_s_core_fp._set_SMWP_enable)
 			hx_s_core_fp._set_SMWP_enable(ts->SMWP_enable, true);
 	}

@@ -918,8 +918,11 @@ void himax_mcu_apply_idle_mode(int disable)
 	hx_s_core_fp._idle_mode(disable);
 	hx_s_core_fp._reload_disable(1);
 	hx_s_core_fp._sense_on(0x01);
-	/* Let FW pass its startup config stage before re-enabling flash reload. */
-	msleep(20);
+	/*
+	 * FW startup takes ~110ms; re-enabling flash reload earlier makes the
+	 * running FW reload its default config and discard the idle setting.
+	 */
+	msleep(120);
 	hx_s_core_fp._reload_disable(0);
 
 	I("%s: FW idle mode %s\n", __func__,
