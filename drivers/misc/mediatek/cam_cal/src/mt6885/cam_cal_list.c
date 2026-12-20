@@ -11,8 +11,18 @@
 
 #define MAX_EEPROM_SIZE_16K 0x4000
 
+extern unsigned int tsppk8a3288_gc08a3_read_region(struct i2c_client *client,
+		unsigned int addr, unsigned char *data, unsigned int size);
+extern unsigned int tsppk8f3287_gc08a3_read_region(struct i2c_client *client,
+		unsigned int addr, unsigned char *data, unsigned int size);
+extern unsigned int tsppkcf3290_gc13a0_read_region(struct i2c_client *client,
+		unsigned int addr, unsigned char *data, unsigned int size);
+
 
 struct stCAM_CAL_LIST_STRUCT g_camCalList[] = {
+	{GC08A3_SENSOR_ID, 0xA0, tsppk8a3288_gc08a3_read_region},
+	{GC08A3_SENSOR_ID + 1, 0xA0, tsppk8f3287_gc08a3_read_region},
+	{GC13A0_SENSOR_ID, 0xA0, tsppkcf3290_gc13a0_read_region},
 	/*Below is commom sensor */
 	{IMX586_SENSOR_ID, 0xA0, Common_read_region, MAX_EEPROM_SIZE_16K,
 		BL24SA64_write_region},

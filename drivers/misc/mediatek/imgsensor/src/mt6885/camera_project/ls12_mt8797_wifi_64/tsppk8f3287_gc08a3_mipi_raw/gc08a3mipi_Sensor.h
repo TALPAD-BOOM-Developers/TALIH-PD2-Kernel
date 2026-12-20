@@ -174,4 +174,8 @@ extern int iBurstWriteReg_multi(u8 *pData, u32 bytes, u16 i2cId,
 				u16 transfer_length, u16 timing);
 extern int iWriteRegI2CTiming(u8 *a_pSendData, u16 a_sizeSendData, u16 i2cId, u16 timing);
 
+struct i2c_client;
+unsigned int tsppk8f3287_gc08a3_read_region(struct i2c_client *client, unsigned int addr,
+		unsigned char *data, unsigned int size);
+
 #endif
